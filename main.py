@@ -31,11 +31,11 @@ pygame.init()
 SCREEN = pygame.display.set_mode((600, 200))
 pygame.display.set_caption("Hello world!")
 
-dino = Image.open("dino.png").convert("RGBA").resize((45, 50))
-floor1 = Image.open("floor.png").convert("RGBA").resize((1200, 13))
-floor2 = Image.open("floor.png").convert("RGBA").resize((1200, 13))
-cactuImg = Image.open("cac.png").convert("RGBA").resize((50, 52))
-bulletImg = Image.open("bullet.jfif").convert("RGBA").resize((47, 8))
+dino = Image.open("assets/dino.png").convert("RGBA").resize((45, 50))
+floor1 = Image.open("assets/floor.png").convert("RGBA").resize((1200, 13))
+floor2 = Image.open("assets/floor.png").convert("RGBA").resize((1200, 13))
+cactuImg = Image.open("assets/cac.png").convert("RGBA").resize((50, 52))
+bulletImg = Image.open("assets/bullet.jfif").convert("RGBA").resize((47, 8))
 
 
 class Caktus:
