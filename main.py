@@ -11,7 +11,7 @@ deleteFirst = False
 deleteFirstBullet = False
 bulletTuDelete = 0
 cactusToDelete = 0
-delteFlag = False
+deleteFlag = False
 
 alive = True
 
@@ -34,11 +34,11 @@ pygame.display.set_caption("Hello world!")
 dino = Image.open("assets/dino.png").convert("RGBA").resize((45, 50))
 floor1 = Image.open("assets/floor.png").convert("RGBA").resize((1200, 13))
 floor2 = Image.open("assets/floor.png").convert("RGBA").resize((1200, 13))
-cactuImg = Image.open("assets/cac.png").convert("RGBA").resize((50, 52))
+cactus_image = Image.open("assets/cac.png").convert("RGBA").resize((50, 52))
 bulletImg = Image.open("assets/bullet.jfif").convert("RGBA").resize((47, 8))
 
 
-class Caktus:
+class Cactus:
     def __init__(self):
         self.x = 600
         self.y = 100
@@ -71,7 +71,7 @@ while True:
     for cac in cacti:
         if 50 < cac.x + cac.w - 15 and 50 + 45 > cac.x + 15 and dinoY < cac.y + cac.h - 15 and dinoY + 50 > cac.y + 15:
             alive = False
-        SCREEN.blit(pygame.image.fromstring(cactuImg.tobytes(), cactuImg.size, "RGBA"), (cac.x, 100))
+        SCREEN.blit(pygame.image.fromstring(cactus_image.tobytes(), cactus_image.size, "RGBA"), (cac.x, 100))
         cac.x -= 5
         if cac.x + cac.w < 0:
             deleteFirst = True
@@ -84,12 +84,12 @@ while True:
                 print("kaktus trzfiony")
                 bulletTuDelete = j
                 cactusToDelete = i
-                delteFlag = True
+                deleteFlag = True
 
-    if delteFlag:
+    if deleteFlag:
         bulti.pop(bulletTuDelete)
         cacti.pop(cactusToDelete)
-        delteFlag = False
+        deleteFlag = False
 
     for bul in bulti:
         SCREEN.blit(pygame.image.fromstring(bulletImg.tobytes(), bulletImg.size, "RGBA"), (bul.x, bul.y))
@@ -97,18 +97,18 @@ while True:
         if bul.x > 600:
             deleteFirstBullet = True
 
-    if deleteFirstBullet == True:
+    if deleteFirstBullet:
         bulti.pop(0)
         deleteFirstBullet = False
         print("usunienty")
 
-    if deleteFirst == True:
+    if deleteFirst:
         cacti.pop(0)
         deleteFirst = False
         # print("kaktu usunienty")
 
     if randint(0, 25) == 13 and spaceAfterCactus > 30:
-        cacti.append(Caktus())
+        cacti.append(Cactus())
         spaceAfterCactus = 0
 
     key = pygame.key.get_pressed()
