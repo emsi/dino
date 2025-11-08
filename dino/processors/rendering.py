@@ -28,8 +28,8 @@ class RenderingProcessor(esper.Processor):
         Process rendering for all entities with visual components.
         Executed once per frame.
         """
-        # Clear screen with green background
-        self.screen.fill(c.COLOR_GREEN)
+        # Clear screen with forest green background
+        self.screen.fill(c.COLOR_FOREST_GREEN)
 
         # Render all sprites
         for ent, (pos, sprite) in esper.get_components(Position, Sprite):
@@ -39,18 +39,91 @@ class RenderingProcessor(esper.Processor):
         for ent, (pos, text) in esper.get_components(Position, Text):
             font = Resources.get_font(text.font_size)
 
+            # Check if this is a title (larger font)
+            is_title = text.font_size >= c.MENU_TITLE_FONT_SIZE
+
             # Check if this menu item is selected
             is_selected = esper.has_component(ent, Selected)
 
-            # Use different color for selected items
-            color = c.COLOR_YELLOW if is_selected else text.color
-
-            # Add selection indicator for selected items
-            prefix = "> " if is_selected else "  "
-            display_text = prefix + text.content
-
-            text_surface = font.render(display_text, True, color)
-            self.screen.blit(text_surface, (int(pos.x), int(pos.y)))
+            if is_title:
+                # Render title with shadow effect
+                self._render_title(pos, text, font)
+            elif is_selected:
+                # Render selected menu item with background box
+                self._render_selected_item(pos, text, font)
+            else:
+                # Render normal menu item
+                self._render_normal_item(pos, text, font)
 
         # Update display
         pygame.display.update()
+
+    def _render_title(self, pos: Position, text: Text, font: pygame.font.Font) -> None:
+        """
+        Render title text with shadow effect.
+
+        :param pos: Position component.
+        :param text: Text component.
+        :param font: Pygame font to use.
+        """
+        # Render shadow (offset)
+        shadow_surface = font.render(text.content, True, c.COLOR_DARK_GREEN)
+        shadow_x = int(pos.x) + c.MENU_TITLE_SHADOW_OFFSET
+        shadow_y = int(pos.y) + c.MENU_TITLE_SHADOW_OFFSET
+        self.screen.blit(shadow_surface, (shadow_x, shadow_y))
+
+        # Render main text
+        text_surface = font.render(text.content, True, text.color)
+        self.screen.blit(text_surface, (int(pos.x), int(pos.y)))
+
+    def _render_selected_item(self, pos: Position, text: Text, font: pygame.font.Font) -> None:
+        """
+        Render selected menu item with background box and arrow.
+
+        :param pos: Position component.
+        :param text: Text component.
+        :param font: Pygame font to use.
+        """
+        # Prepare text with arrow indicator
+        display_text = "> " + text.content
+
+        # Get text dimensions
+        text_surface = font.render(display_text, True, c.COLOR_SELECTION_TEXT)
+        text_rect = text_surface.get_rect()
+
+        # Calculate background box dimensions
+        box_x = int(pos.x) - c.MENU_SELECTION_PADDING
+        box_y = int(pos.y) - c.MENU_SELECTION_PADDING
+        box_width = text_rect.width + (c.MENU_SELECTION_PADDING * 2)
+        box_height = text_rect.height + (c.MENU_SELECTION_PADDING * 2)
+
+        # Draw filled background box
+        pygame.draw.rect(
+            self.screen,
+            c.COLOR_SELECTION_BG,
+            (box_x, box_y, box_width, box_height)
+        )
+
+        # Draw border
+        pygame.draw.rect(
+            self.screen,
+            c.COLOR_WHITE,
+            (box_x, box_y, box_width, box_height),
+            c.MENU_SELECTION_BORDER_WIDTH
+        )
+
+        # Render text on top
+        self.screen.blit(text_surface, (int(pos.x), int(pos.y)))
+
+    def _render_normal_item(self, pos: Position, text: Text, font: pygame.font.Font) -> None:
+        """
+        Render normal (non-selected) menu item.
+
+        :param pos: Position component.
+        :param text: Text component.
+        :param font: Pygame font to use.
+        """
+        # Add spacing for alignment with selected items (which have ">")
+        display_text = "  " + text.content
+        text_surface = font.render(display_text, True, text.color)
+        self.screen.blit(text_surface, (int(pos.x), int(pos.y)))

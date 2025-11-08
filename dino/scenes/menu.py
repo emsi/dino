@@ -42,6 +42,9 @@ class MenuScene(BaseScene):
         esper.add_component(dino_entity, Position(c.DINO_X, c.DINO_Y))
         esper.add_component(dino_entity, Sprite(Resources.get_dino_sprite()))
 
+        # Create title
+        self._create_title()
+
         # Create menu items
         self._create_menu_items()
 
@@ -49,20 +52,43 @@ class MenuScene(BaseScene):
         esper.add_processor(MenuInputProcessor(), priority=2)
         esper.add_processor(RenderingProcessor(self.screen), priority=1)
 
+    def _create_title(self) -> None:
+        """
+        Create title entity centered at top of screen.
+        """
+        title_entity = esper.create_entity()
+
+        # Calculate centered x position
+        font = Resources.get_font(c.MENU_TITLE_FONT_SIZE)
+        title_surface = font.render(c.MENU_TITLE, True, c.COLOR_WHITE)
+        title_width = title_surface.get_width()
+        x_pos = c.MENU_X_CENTER - (title_width // 2)
+
+        esper.add_component(title_entity, Position(x_pos, c.MENU_TITLE_Y))
+        esper.add_component(title_entity, Text(c.MENU_TITLE, c.MENU_TITLE_FONT_SIZE, c.COLOR_WHITE))
+
     def _create_menu_items(self) -> None:
         """
-        Create menu item entities.
+        Create menu item entities centered horizontally.
         """
         menu_items_config = [
             (c.MENU_START_TEXT, self._start_game),
             (c.MENU_QUIT_TEXT, self._quit_game),
         ]
 
+        font = Resources.get_font(c.MENU_FONT_SIZE)
+
         for i, (text, action) in enumerate(menu_items_config):
             entity = esper.create_entity()
             y_pos = c.MENU_Y_START + (i * c.MENU_ITEM_SPACING)
 
-            esper.add_component(entity, Position(200, y_pos))
+            # Calculate centered x position (accounting for "> " prefix)
+            display_text = "> " + text
+            text_surface = font.render(display_text, True, c.COLOR_WHITE)
+            text_width = text_surface.get_width()
+            x_pos = c.MENU_X_CENTER - (text_width // 2)
+
+            esper.add_component(entity, Position(x_pos, y_pos))
             esper.add_component(entity, Text(text, c.MENU_FONT_SIZE, c.COLOR_WHITE))
             esper.add_component(entity, MenuItem(text, action))
 
