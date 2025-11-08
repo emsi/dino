@@ -45,8 +45,7 @@ dino/
 ## Installation
 
 ### Prerequisites
-- **Python 3.13** or newer
-- (Recommended) Create and activate a virtual environment before installing dependencies
+- **uv** package manager (`curl -LsSf https://astral.sh/uv/install.sh | sh`)
 
 ### Clone the repository:
 ```bash
@@ -54,36 +53,17 @@ git clone https://github.com/your-username/dino-project.git
 cd dino-project
 ```
 
-### Option A — Install using uv (Recommended)
+### Install using uv (Recommended)
 This repository provides `pyproject.toml` and `uv.lock`:
 ```bash
 uv sync           # installs dependencies from uv.lock / pyproject.toml
 uv run main.py
-```
-To add or remove packages with uv:
-```bash
-uv add <package>     # add a dependency
-uv remove <package>  # remove a dependency
-```
-
-### Option B — Install using pip
-```bash
-python -m venv venv
-# Windows
-venv\Scripts\activate
-# macOS / Linux
-source venv/bin/activate
-
-pip install --upgrade pip
-pip install esper pygame pillow
 ```
 
 ## Usage
 
 Run the main script to start the game:
 ```bash
-python main.py
-# or with uv
 uv run main.py
 ```
 
@@ -92,30 +72,3 @@ uv run main.py
 - **ENTER**: Select menu item
 - **ESC** or close window: Quit
 
-## Dependencies
-
-- **esper** (>=3.0.0) - Entity Component System library
-- **pygame** (>=2.6.1) - Game development framework
-- **pillow** (>=11.3.0) - Image loading and processing
-
-## Development
-
-See [CLAUDE.md](CLAUDE.md) for coding conventions and guidelines.
-
-Key conventions:
-- No magic numbers/strings (use constants)
-- Python 3.13+ type hints
-- Comprehensive docstrings
-- Avoid nested loops when possible
-
-## Tutorial Branches
-
-Each step of the tutorial is on a separate branch:
-- `esper/01` - Menu scene (current)
-- `esper/02` - (Coming soon) Gameplay scene with player movement
-- `esper/03` - (Coming soon) Obstacle spawning and collision detection
-- And more...
-
-## License
-
-This is an educational project demonstrating ECS architecture with pygame and esper.
