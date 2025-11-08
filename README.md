@@ -3,17 +3,22 @@
 ## Description
 Dino Project is a step-by-step tutorial implementation of a classic endless runner game inspired by the offline Chrome dinosaur game. The project demonstrates how to build a game using **Entity Component System (ECS)** architecture with the **esper** library and **pygame**.
 
-## Project Status: Step 01 - Menu Scene
+## Project Status: Step 02 - Gameplay Scene
 
 This repository contains a progressive implementation of the game, with each step teaching different aspects of ECS architecture:
-- **Step 01 (Current)**: Menu scene with title, navigation, and basic rendering
-- Future steps will add gameplay mechanics, collision detection, scoring, and more
+- **Step 01**: Menu scene with title, navigation, and basic rendering
+- **Step 02 (Current)**: Gameplay scene with player, obstacles, physics, and collision detection
+- Future steps will add scoring, difficulty scaling, and additional features
 
 **Current Features:**
 - Main menu with START GAME and QUIT options
-- Menu navigation using arrow keys
-- Clean ECS architecture with esper
-- Visual effects: selection highlighting, title shadow
+- Gameplay scene with jumping dino and scrolling obstacles
+- Physics system with gravity and jump mechanics
+- Forgiving hitbox collision detection (per-side shrinking)
+- Infinite scrolling floor
+- Random cactus spawning
+- Game over state with restart functionality
+- Clean ECS architecture with esper world contexts
 
 ## Architecture
 
@@ -24,23 +29,39 @@ dino/
 ├── components/          # ECS Components (data containers)
 │   ├── transform.py     # Position
 │   ├── renderable.py    # Sprite, Text
-│   └── menu.py          # MenuItem, Selected
+│   ├── menu.py          # MenuItem, Selected
+│   ├── physics.py       # Velocity, Gravity, Hitbox
+│   └── gameplay.py      # Player, Obstacle, ScrollingObject, GameOver
 ├── processors/          # ECS Processors/Systems (logic)
 │   ├── rendering.py     # RenderingProcessor
-│   └── input.py         # MenuInputProcessor
+│   ├── input.py         # MenuInputProcessor
+│   ├── physics.py       # MovementProcessor, GravityProcessor
+│   └── gameplay.py      # PlayerInputProcessor, ScrollingProcessor, SpawnProcessor, etc.
 ├── scenes/              # Game scenes (world contexts)
 │   ├── base.py          # BaseScene (abstract)
-│   └── menu.py          # MenuScene
+│   ├── menu.py          # MenuScene
+│   └── gameplay.py      # GameplayScene
 ├── constants.py         # Game constants
 └── resources.py         # Asset loading/caching
 ```
 
 ### ECS Concepts in This Project
 
-- **Entities**: Game objects (menu items, sprites) represented as integer IDs
-- **Components**: Pure data classes (Position, Text, Sprite, MenuItem)
-- **Processors**: Systems that operate on entities with specific component combinations
-- **World**: esper context that manages entities, components, and processors
+- **Entities**: Game objects (player, cacti, floor tiles, menu items) represented as integer IDs
+- **Components**: Pure data classes (Position, Velocity, Sprite, Hitbox, Player, Obstacle)
+- **Processors**: Systems that operate on entities with specific component combinations (physics, collision, rendering)
+- **World Contexts**: esper worlds for scene isolation (menu world, gameplay world)
+
+### Key Features Demonstrated
+
+**Step 02 Highlights:**
+- **Forgiving Hitboxes**: Per-side shrinking for fair collision detection
+  - Dino: 5px shrink on all sides
+  - Cactus: Asymmetric shrinking (3px left, 2px right, 3px top, 0px bottom)
+- **Physics System**: Gravity processor with proper jump mechanics
+- **World Management**: Clean scene transitions by deleting/recreating worlds
+- **Infinite Scrolling**: Floor tiles repositioned rather than deleted for memory efficiency
+- **Processor Priorities**: Careful ordering ensures correct game logic flow
 
 ## Installation
 
@@ -67,8 +88,15 @@ Run the main script to start the game:
 uv run main.py
 ```
 
-### Controls (Step 01 - Menu):
+### Controls
+
+**Menu Scene:**
 - **UP/DOWN arrows**: Navigate menu
 - **ENTER**: Select menu item
+- **ESC** or close window: Quit
+
+**Gameplay Scene:**
+- **SPACE**: Jump
+- **Any key** (when game over): Return to menu
 - **ESC** or close window: Quit
 

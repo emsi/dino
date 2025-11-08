@@ -62,7 +62,7 @@ class Resources:
         """
         cls.load_sprite(c.ASSET_PATH_DINO, c.DINO_WIDTH, c.DINO_HEIGHT)
         cls.load_sprite(c.ASSET_PATH_FLOOR, c.FLOOR_WIDTH, c.FLOOR_HEIGHT)
-        # Additional sprites can be preloaded here in future steps
+        cls.load_sprite(c.ASSET_PATH_CACTUS, c.CACTUS_WIDTH, c.CACTUS_HEIGHT)
 
     @classmethod
     def get_dino_sprite(cls) -> pygame.Surface:
@@ -72,6 +72,24 @@ class Resources:
         :return: Pygame Surface containing the dino sprite.
         """
         return cls.load_sprite(c.ASSET_PATH_DINO, c.DINO_WIDTH, c.DINO_HEIGHT)
+
+    @classmethod
+    def get_floor_sprite(cls) -> pygame.Surface:
+        """
+        Get the floor sprite.
+
+        :return: Pygame Surface containing the floor sprite.
+        """
+        return cls.load_sprite(c.ASSET_PATH_FLOOR, c.FLOOR_WIDTH, c.FLOOR_HEIGHT)
+
+    @classmethod
+    def get_cactus_sprite(cls) -> pygame.Surface:
+        """
+        Get the cactus sprite.
+
+        :return: Pygame Surface containing the cactus sprite.
+        """
+        return cls.load_sprite(c.ASSET_PATH_CACTUS, c.CACTUS_WIDTH, c.CACTUS_HEIGHT)
 
     @classmethod
     def clear_cache(cls) -> None:

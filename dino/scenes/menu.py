@@ -128,11 +128,24 @@ class MenuScene(BaseScene):
     def _start_game(self) -> None:
         """
         Action for START GAME menu item.
-        Currently just prints a message (placeholder for future gameplay scene).
+        Transitions to gameplay scene.
         """
-        print("START GAME selected - gameplay will be implemented in future steps")
-        # In future steps, this will transition to gameplay scene
-        # For now, do nothing
+        from .gameplay import GameplayScene
+
+        # Create and run gameplay scene
+        gameplay = GameplayScene(self.screen, self.clock, self._return_from_gameplay)
+        gameplay.run()
+
+        # When gameplay ends, return to menu by re-setting up
+        self._return_from_gameplay()
+
+    def _return_from_gameplay(self) -> None:
+        """
+        Return from gameplay to menu.
+        Re-setup the menu scene.
+        """
+        # Switch back to menu world
+        esper.switch_world(self.world_name)
 
     def _quit_game(self) -> None:
         """

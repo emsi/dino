@@ -4,7 +4,7 @@ Rendering processor for drawing all visual elements.
 
 import esper
 import pygame
-from ..components import Position, Sprite, Text, Selected
+from ..components import Position, Sprite, Text, Selected, GameOver
 from ..resources import Resources
 from .. import constants as c
 
@@ -15,21 +15,23 @@ class RenderingProcessor(esper.Processor):
     Handles background, sprites, and text rendering.
     """
 
-    def __init__(self, screen: pygame.Surface):
+    def __init__(self, screen: pygame.Surface, bg_color: tuple[int, int, int] = c.COLOR_FOREST_GREEN):
         """
         Initialize the rendering processor.
 
         :param screen: Pygame surface to render to.
+        :param bg_color: Background color RGB tuple (default: forest green).
         """
         self.screen = screen
+        self.bg_color = bg_color
 
     def process(self) -> None:
         """
         Process rendering for all entities with visual components.
         Executed once per frame.
         """
-        # Clear screen with forest green background
-        self.screen.fill(c.COLOR_FOREST_GREEN)
+        # Clear screen with background color
+        self.screen.fill(self.bg_color)
 
         # Render all sprites
         for ent, (pos, sprite) in esper.get_components(Position, Sprite):
@@ -54,6 +56,10 @@ class RenderingProcessor(esper.Processor):
             else:
                 # Render normal menu item
                 self._render_normal_item(pos, text, font)
+
+        # Render game over screen if game is over
+        if esper.get_component(GameOver):
+            self._render_game_over()
 
         # Update display
         pygame.display.update()
@@ -127,3 +133,25 @@ class RenderingProcessor(esper.Processor):
         display_text = "  " + text.content
         text_surface = font.render(display_text, True, text.color)
         self.screen.blit(text_surface, (int(pos.x), int(pos.y)))
+
+    def _render_game_over(self) -> None:
+        """
+        Render game over overlay with semi-transparent background.
+        """
+        # Create semi-transparent overlay
+        overlay = pygame.Surface(c.SCREEN_SIZE)
+        overlay.set_alpha(128)
+        overlay.fill(c.COLOR_BLACK)
+        self.screen.blit(overlay, (0, 0))
+
+        # Render "GAME OVER" text
+        game_over_font = Resources.get_font(c.GAME_OVER_FONT_SIZE)
+        game_over_surface = game_over_font.render(c.GAME_OVER_TEXT, True, c.COLOR_WHITE)
+        game_over_rect = game_over_surface.get_rect(center=(c.SCREEN_WIDTH // 2, c.GAME_OVER_Y))
+        self.screen.blit(game_over_surface, game_over_rect)
+
+        # Render subtitle
+        subtitle_font = Resources.get_font(c.GAME_OVER_SUBTITLE_FONT_SIZE)
+        subtitle_surface = subtitle_font.render(c.GAME_OVER_SUBTITLE, True, c.COLOR_WHITE)
+        subtitle_rect = subtitle_surface.get_rect(center=(c.SCREEN_WIDTH // 2, c.GAME_OVER_SUBTITLE_Y))
+        self.screen.blit(subtitle_surface, subtitle_rect)
