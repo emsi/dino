@@ -8,7 +8,7 @@ import random
 from typing import Callable
 from ..components import (
     Position, Velocity, ScrollingObject, Obstacle, Player,
-    Hitbox, GameOver, Sprite
+    Hitbox, GameOver, Sprite, Score, Lives, Scored, Invulnerable
 )
 from ..resources import Resources
 from .. import constants as c
@@ -129,14 +129,19 @@ class CollisionProcessor(esper.Processor):
         if list(esper.get_component(GameOver)):
             return
 
-        # Get player hitbox
-        player_entities = [(ent, pos, hitbox) for ent, (pos, hitbox, player)
-                          in esper.get_components(Position, Hitbox, Player)]
+        # Get player components
+        player_entities = [(ent, pos, hitbox, lives) for ent, (pos, hitbox, lives, player)
+                          in esper.get_components(Position, Hitbox, Lives, Player)]
 
         if not player_entities:
             return
 
-        player_ent, player_pos, player_hitbox = player_entities[0]
+        player_ent, player_pos, player_hitbox, player_lives = player_entities[0]
+
+        # Skip collision if player is invulnerable
+        if esper.has_component(player_ent, Invulnerable):
+            return
+
         player_rect = player_hitbox.get_rect(player_pos.x, player_pos.y)
 
         # Check against all obstacles
@@ -144,7 +149,7 @@ class CollisionProcessor(esper.Processor):
             obs_rect = obs_hitbox.get_rect(obs_pos.x, obs_pos.y)
 
             if self._check_collision(player_rect, obs_rect):
-                self._trigger_game_over()
+                self._handle_collision(player_ent, player_lives, ent)
                 break
 
     def _check_collision(
@@ -163,6 +168,28 @@ class CollisionProcessor(esper.Processor):
         left2, top2, right2, bottom2 = rect2
 
         return not (right1 < left2 or right2 < left1 or bottom1 < top2 or bottom2 < top1)
+
+    def _handle_collision(self, player_ent: int, player_lives: Lives, obstacle_ent: int) -> None:
+        """
+        Handle collision between player and obstacle.
+        Decreases lives, adds invulnerability, and removes obstacle.
+
+        :param player_ent: Player entity ID.
+        :param player_lives: Player's Lives component.
+        :param obstacle_ent: Obstacle entity ID.
+        """
+        # Decrease lives
+        player_lives.count -= 1
+
+        # Delete the obstacle
+        esper.delete_entity(obstacle_ent)
+
+        # Add invulnerability frames
+        esper.add_component(player_ent, Invulnerable(c.INVULNERABILITY_FRAMES))
+
+        # Check if game over
+        if player_lives.count <= 0:
+            self._trigger_game_over()
 
     def _trigger_game_over(self) -> None:
         """
@@ -197,3 +224,51 @@ class GameOverInputProcessor(esper.Processor):
         keys = pygame.key.get_pressed()
         if any(keys):
             self.on_return_to_menu()
+
+
+class ScoringProcessor(esper.Processor):
+    """
+    Processor for tracking score when player passes obstacles.
+    """
+
+    def process(self) -> None:
+        """
+        Check if player has passed any obstacles and increase score.
+        """
+        # Don't update score if game is over
+        if list(esper.get_component(GameOver)):
+            return
+
+        # Get player position
+        player_entities = [(ent, pos, score) for ent, (pos, score, player)
+                          in esper.get_components(Position, Score, Player)]
+
+        if not player_entities:
+            return
+
+        player_ent, player_pos, player_score = player_entities[0]
+        player_right = player_pos.x + c.DINO_WIDTH
+
+        # Check all obstacles
+        for ent, (obs_pos, obstacle) in esper.get_components(Position, Obstacle):
+            # Check if player has passed this obstacle
+            if player_right > obs_pos.x + c.CACTUS_WIDTH:
+                # If not already scored, add points
+                if not esper.has_component(ent, Scored):
+                    player_score.value += c.SCORE_POINTS_PER_CACTUS
+                    esper.add_component(ent, Scored())
+
+
+class InvulnerabilityProcessor(esper.Processor):
+    """
+    Processor for managing player invulnerability frames after taking damage.
+    """
+
+    def process(self) -> None:
+        """
+        Decrease invulnerability timer each frame.
+        """
+        for ent, (player, invuln) in esper.get_components(Player, Invulnerable):
+            invuln.frames_remaining -= 1
+            if invuln.frames_remaining <= 0:
+                esper.remove_component(ent, Invulnerable)

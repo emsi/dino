@@ -55,6 +55,29 @@ class Resources:
         return cls._fonts[size]
 
     @classmethod
+    def load_svg(cls, path: str, width: int, height: int) -> pygame.Surface:
+        """
+        Load an SVG file and convert to pygame Surface.
+        Uses pygame's native SVG support, then scales to desired size.
+        Results are cached to avoid reloading.
+
+        :param path: Path to the SVG file.
+        :param width: Desired width after resizing.
+        :param height: Desired height after resizing.
+        :return: Pygame Surface containing the scaled SVG.
+        """
+        cache_key = f"{path}_{width}_{height}"
+
+        if cache_key not in cls._sprites:
+            # Load SVG using pygame (pygame 2.0+ supports SVG)
+            svg_surface = pygame.image.load(path)
+            # Scale to desired size
+            scaled_surface = pygame.transform.smoothscale(svg_surface, (width, height))
+            cls._sprites[cache_key] = scaled_surface
+
+        return cls._sprites[cache_key]
+
+    @classmethod
     def load_all_sprites(cls) -> None:
         """
         Preload all game sprites into cache.
@@ -63,6 +86,7 @@ class Resources:
         cls.load_sprite(c.ASSET_PATH_DINO, c.DINO_WIDTH, c.DINO_HEIGHT)
         cls.load_sprite(c.ASSET_PATH_FLOOR, c.FLOOR_WIDTH, c.FLOOR_HEIGHT)
         cls.load_sprite(c.ASSET_PATH_CACTUS, c.CACTUS_WIDTH, c.CACTUS_HEIGHT)
+        cls.load_svg(c.ASSET_PATH_HEART, c.HEART_WIDTH, c.HEART_HEIGHT)
 
     @classmethod
     def get_dino_sprite(cls) -> pygame.Surface:
@@ -90,6 +114,15 @@ class Resources:
         :return: Pygame Surface containing the cactus sprite.
         """
         return cls.load_sprite(c.ASSET_PATH_CACTUS, c.CACTUS_WIDTH, c.CACTUS_HEIGHT)
+
+    @classmethod
+    def get_heart_sprite(cls) -> pygame.Surface:
+        """
+        Get the heart sprite.
+
+        :return: Pygame Surface containing the heart sprite.
+        """
+        return cls.load_svg(c.ASSET_PATH_HEART, c.HEART_WIDTH, c.HEART_HEIGHT)
 
     @classmethod
     def clear_cache(cls) -> None:

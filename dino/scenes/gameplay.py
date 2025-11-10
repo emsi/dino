@@ -8,12 +8,13 @@ from typing import Callable
 from .base import BaseScene
 from ..components import (
     Position, Sprite, Velocity, Gravity, Hitbox,
-    Player, ScrollingObject, Obstacle
+    Player, ScrollingObject, Obstacle, Score, Lives
 )
 from ..processors import (
     RenderingProcessor, PlayerInputProcessor, MovementProcessor,
     GravityProcessor, ScrollingProcessor, SpawnProcessor,
-    CleanupProcessor, CollisionProcessor, GameOverInputProcessor
+    CleanupProcessor, CollisionProcessor, GameOverInputProcessor,
+    ScoringProcessor, InvulnerabilityProcessor
 )
 from ..resources import Resources
 from .. import constants as c
@@ -58,14 +59,16 @@ class GameplayScene(BaseScene):
         self._create_floor()
 
         # Register processors in priority order (higher = earlier)
-        esper.add_processor(GameOverInputProcessor(self._on_game_over_return), priority=10)
+        esper.add_processor(GameOverInputProcessor(self._on_game_over_return), priority=11)
+        esper.add_processor(InvulnerabilityProcessor(), priority=10)
         esper.add_processor(PlayerInputProcessor(), priority=9)
         esper.add_processor(GravityProcessor(), priority=8)
         esper.add_processor(MovementProcessor(), priority=7)
         esper.add_processor(ScrollingProcessor(), priority=6)
         esper.add_processor(SpawnProcessor(), priority=5)
-        esper.add_processor(CollisionProcessor(), priority=4)
-        esper.add_processor(CleanupProcessor(), priority=3)
+        esper.add_processor(ScoringProcessor(), priority=4)
+        esper.add_processor(CollisionProcessor(), priority=3)
+        esper.add_processor(CleanupProcessor(), priority=2)
         esper.add_processor(RenderingProcessor(self.screen, c.COLOR_GREEN), priority=1)
 
     def _create_player(self) -> None:
@@ -78,6 +81,8 @@ class GameplayScene(BaseScene):
         esper.add_component(player, Velocity(0.0, 0.0))
         esper.add_component(player, Gravity(c.GRAVITY))
         esper.add_component(player, Player())
+        esper.add_component(player, Score(0))
+        esper.add_component(player, Lives(c.DEFAULT_LIVES))
         esper.add_component(
             player,
             Hitbox(

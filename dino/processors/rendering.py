@@ -4,7 +4,7 @@ Rendering processor for drawing all visual elements.
 
 import esper
 import pygame
-from ..components import Position, Sprite, Text, Selected, GameOver
+from ..components import Position, Sprite, Text, Selected, GameOver, Score, Lives, Player
 from ..resources import Resources
 from .. import constants as c
 
@@ -56,6 +56,9 @@ class RenderingProcessor(esper.Processor):
             else:
                 # Render normal menu item
                 self._render_normal_item(pos, text, font)
+
+        # Render score and lives UI
+        self._render_score_and_lives()
 
         # Render game over screen if game is over
         if esper.get_component(GameOver):
@@ -133,6 +136,41 @@ class RenderingProcessor(esper.Processor):
         display_text = "  " + text.content
         text_surface = font.render(display_text, True, text.color)
         self.screen.blit(text_surface, (int(pos.x), int(pos.y)))
+
+    def _render_score_and_lives(self) -> None:
+        """
+        Render score in top-left and lives as hearts in top-right.
+        """
+        # Get player's score and lives
+        player_data = [(score, lives) for ent, (score, lives, player)
+                      in esper.get_components(Score, Lives, Player)]
+
+        if not player_data:
+            return
+
+        score, lives = player_data[0]
+
+        # Render score in top-left
+        score_font = Resources.get_font(c.SCORE_FONT_SIZE)
+        score_text = f"Score: {score.value}"
+        score_surface = score_font.render(score_text, True, c.COLOR_BLACK)
+        self.screen.blit(score_surface, (c.SCORE_X, c.SCORE_Y))
+
+        # Render lives as heart shapes in top-right
+        self._render_hearts(lives.count)
+
+    def _render_hearts(self, count: int) -> None:
+        """
+        Render lives as heart sprites in top-right corner.
+
+        :param count: Number of hearts to render.
+        """
+        heart_sprite = Resources.get_heart_sprite()
+        start_x = c.LIVES_X - (count * c.HEART_SPACING)
+
+        for i in range(count):
+            x = start_x + (i * c.HEART_SPACING)
+            self.screen.blit(heart_sprite, (x, c.LIVES_Y))
 
     def _render_game_over(self) -> None:
         """

@@ -20,6 +20,7 @@ COLOR_DARK_GREEN: Final[tuple[int, int, int]] = (0, 100, 0)
 COLOR_LIGHT_GRAY: Final[tuple[int, int, int]] = (200, 200, 200)
 COLOR_SELECTION_BG: Final[tuple[int, int, int]] = (255, 255, 255)
 COLOR_SELECTION_TEXT: Final[tuple[int, int, int]] = (0, 0, 0)
+COLOR_RED: Final[tuple[int, int, int]] = (255, 0, 0)
 
 # Frame rate
 FPS: Final[int] = 60
@@ -49,6 +50,7 @@ ASSET_PATH_DINO: Final[str] = "assets/dino.png"
 ASSET_PATH_FLOOR: Final[str] = "assets/floor.png"
 ASSET_PATH_CACTUS: Final[str] = "assets/cac.png"
 ASSET_PATH_BULLET: Final[str] = "assets/bullet.jfif"
+ASSET_PATH_HEART: Final[str] = "assets/heart.svg"
 
 # Floor settings
 FLOOR_WIDTH: Final[int] = 1200
@@ -91,3 +93,18 @@ GAME_OVER_FONT_SIZE: Final[int] = 36
 GAME_OVER_SUBTITLE_FONT_SIZE: Final[int] = 20
 GAME_OVER_Y: Final[int] = 70
 GAME_OVER_SUBTITLE_Y: Final[int] = 110
+
+# Score and Lives UI settings
+SCORE_FONT_SIZE: Final[int] = 24
+SCORE_X: Final[int] = 10
+SCORE_Y: Final[int] = 10
+LIVES_FONT_SIZE: Final[int] = 24
+LIVES_X: Final[int] = SCREEN_WIDTH - 10
+LIVES_Y: Final[int] = 10
+HEART_SYMBOL: Final[str] = "♥"
+HEART_WIDTH: Final[int] = 20
+HEART_HEIGHT: Final[int] = 20
+HEART_SPACING: Final[int] = 25
+SCORE_POINTS_PER_CACTUS: Final[int] = 10
+DEFAULT_LIVES: Final[int] = 3
+INVULNERABILITY_FRAMES: Final[int] = 60  # 1 second at 60 FPS
